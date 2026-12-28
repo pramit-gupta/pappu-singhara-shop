@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — Pappu Singhara Shop{% endblock %}
+
+{% block content %}
+<section class="section section-warm">
+    <div class="container">
+        <div class="empty-state" style="max-width: 560px; margin: 2rem auto;">
+            <span class="section-eyebrow">404 • Page Not Found</span>
+            <h1 style="margin: 0.5rem 0;">Oops! This page isn't on our menu.</h1>
+            <p>The page you are looking for may have moved or does not exist.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+                <a href="{{ url_for('menu') }}" class="btn btn-outline">Browse Menu</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

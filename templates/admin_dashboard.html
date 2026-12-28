@@ -1,0 +1,117 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard — Pappu Singhara Shop Admin{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total Orders</span>
+        <strong class="stat-value">{{ total_orders }}</strong>
+    </div>
+    <div class="stat-card stat-highlight">
+        <span class="stat-label">Revenue (Delivered)</span>
+        <strong class="stat-value">₹{{ "%.0f"|format(total_revenue) }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Today's Orders</span>
+        <strong class="stat-value">{{ todays_orders }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Food Products</span>
+        <strong class="stat-value">{{ total_foods }}</strong>
+    </div>
+    <div class="stat-card stat-warning">
+        <span class="stat-label">Pending Orders</span>
+        <strong class="stat-value">{{ pending_orders }}</strong>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2>Sales Overview (₹ INR)</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h2>Recent Orders</h2>
+            <a href="{{ url_for('admin.orders') }}" class="section-link">View all &rarr;</a>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><strong>{{ order['order_number'] }}</strong></td>
+                        <td>{{ order['customer_name'] }}</td>
+                        <td>₹{{ "%.0f"|format(order['total_amount']) }}</td>
+                        <td><span class="status-badge status-{{ order['status'] }}">{{ order['status']|replace('_', ' ')|title }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No orders yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const ctx = document.getElementById("salesChart");
+    if (!ctx || typeof Chart === "undefined") return;
+
+    const labels = {{ chart_labels | tojson }};
+    const data = {{ chart_revenue | tojson }};
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels.length ? labels : ["No Sales Yet"],
+            datasets: [{
+                label: "Daily Sales (₹)",
+                data: data.length ? data : [0],
+                backgroundColor: "#EA580C",
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: (value) => "₹" + value
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

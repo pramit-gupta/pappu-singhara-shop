@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — Pappu Singhara Shop | Jharia, Dhanbad{% endblock %}
+
+{% block content %}
+<section class="menu-hero">
+    <div class="container">
+        <span class="section-eyebrow">चेकआउट • Checkout</span>
+        <h1 class="menu-title">Complete Your Order</h1>
+        <p class="menu-subtitle">
+            Freshly prepared at Pappu Singhara Shop, Jharia, Dhanbad, Jharkhand.
+        </p>
+    </div>
+</section>
+
+<section class="section section-warm">
+    <div class="container">
+        <div class="checkout-grid" id="checkoutContent">
+            <!-- Customer Details Form -->
+            <div class="checkout-card">
+                <h2 class="checkout-heading">Delivery &amp; Contact Details</h2>
+                <div class="form-alert" id="checkoutAlert" style="display: none;"></div>
+
+                <form id="checkoutForm" novalidate>
+                    <div class="form-group">
+                        <label for="customerName">Customer Name *</label>
+                        <input
+                            type="text"
+                            id="customerName"
+                            name="customer_name"
+                            placeholder="e.g., Rahul Kumar"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerPhone">Mobile Number *</label>
+                        <input
+                            type="tel"
+                            id="customerPhone"
+                            name="phone"
+                            placeholder="e.g., 9876543210"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deliveryAddress">Delivery Address (Jharia / Dhanbad) *</label>
+                        <textarea
+                            id="deliveryAddress"
+                            name="delivery_address"
+                            rows="3"
+                            placeholder="House/Shop No., Street, Landmark, Jharia, Dhanbad"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method *</label>
+                        <select id="paymentMethod" name="payment_method" required>
+                            <option value="Cash on Delivery">Cash on Delivery (नकद भुगतान)</option>
+                            <option value="UPI / QR at Delivery">UPI / QR at Delivery</option>
+                            <option value="Pay at Shop Pickup">Pay at Shop Pickup (Jharia)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="orderNotes">Additional Instructions (Optional)</label>
+                        <textarea
+                            id="orderNotes"
+                            name="notes"
+                            rows="2"
+                            placeholder="e.g., Extra green chutney, less spicy, call on arrival"
+                        ></textarea>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn">
+                            Place Order Now
+                        </button>
+                        <button type="button" class="btn btn-whatsapp btn-lg btn-block" id="whatsappOrderBtn">
+                            💬 Order via WhatsApp (9334010060)
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="checkout-card summary-card">
+                <h2 class="checkout-heading">Order Summary • ऑर्डर सारांश</h2>
+                <div id="checkoutSummaryItems" class="summary-items">
+                    <!-- Populated by main.js -->
+                </div>
+                <div class="summary-totals">
+                    <div class="summary-row">
+                        <span>Items Subtotal</span>
+                        <strong id="checkoutSubtotal">₹0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery (Jharia Local)</span>
+                        <span class="free-tag">Free</span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>Total Payable</span>
+                        <strong id="checkoutTotal">₹0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" id="checkoutEmptyState" style="display: none;">
+            <h3>Your cart is empty</h3>
+            <p>Add some hot Singhara, Kachori, or Sweets before checking out.</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Browse Menu</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

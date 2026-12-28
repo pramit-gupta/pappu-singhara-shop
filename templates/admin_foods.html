@@ -1,0 +1,190 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Food Management — Pappu Singhara Shop Admin{% endblock %}
+{% block page_title %}Food Management{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <form method="GET" action="{{ url_for('admin.foods') }}" class="toolbar-filters">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search English or Hindi name...">
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat['slug'] }}" {% if category_filter == cat['slug'] %}selected{% endif %}>
+                {{ cat['name'] }} ({{ cat['name_hi'] }})
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    </form>
+
+    <button type="button" class="btn btn-primary" id="openAddFoodModal">+ Add Food Product</button>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product (EN / HI)</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for food in foods %}
+                <tr>
+                    <td>
+                        {% if food['image_url'] %}
+                        <img src="{{ food['image_url'] }}" alt="{{ food['name'] }}" class="table-thumb">
+                        {% else %}
+                        <div class="table-thumb-placeholder">🥟</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ food['name'] }}</strong>
+                        <div class="hindi-name">{{ food['name_hi'] }}</div>
+                    </td>
+                    <td>{{ food['category_name'] }}</td>
+                    <td><strong>₹{{ "%.0f"|format(food['price']) }}</strong></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.toggle_food_availability', food_id=food['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="status-badge {% if food['is_available'] %}status-delivered{% else %}status-cancelled{% endif %} btn-as-badge">
+                                {{ 'Available' if food['is_available'] else 'Unavailable' }}
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-sm edit-food-btn"
+                                data-id="{{ food['id'] }}"
+                                data-category="{{ food['category_id'] }}"
+                                data-name="{{ food['name'] }}"
+                                data-name-hi="{{ food['name_hi'] }}"
+                                data-price="{{ food['price'] }}"
+                                data-description="{{ food['description'] }}"
+                                data-available="{{ food['is_available'] }}"
+                            >
+                                Edit
+                            </button>
+                            <form method="POST" action="{{ url_for('admin.delete_food', food_id=food['id']) }}" onsubmit="return confirm('Delete {{ food['name'] }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No food products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Food Modal -->
+<div class="modal-backdrop" id="addFoodModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Add Food Product</h3>
+            <button type="button" class="cart-close-btn" data-close-modal="addFoodModal">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('admin.add_food') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>Category *</label>
+                <select name="category_id" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat['id'] }}">{{ cat['name'] }} ({{ cat['name_hi'] }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>English Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Hindi Name</label>
+                    <input type="text" name="name_hi" placeholder="e.g., सिंघाड़ा">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Price (₹ INR) *</label>
+                    <input type="number" name="price" step="0.5" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Upload Image (PNG/JPG/WEBP, max 2MB)</label>
+                    <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="2"></textarea>
+            </div>
+            <div class="form-group checkbox-group">
+                <label><input type="checkbox" name="is_available" checked> Available for Ordering</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Product</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Food Modal -->
+<div class="modal-backdrop" id="editFoodModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Edit Food Product</h3>
+            <button type="button" class="cart-close-btn" data-close-modal="editFoodModal">&times;</button>
+        </div>
+        <form method="POST" id="editFoodForm" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>Category *</label>
+                <select name="category_id" id="editFoodCategory" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat['id'] }}">{{ cat['name'] }} ({{ cat['name_hi'] }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>English Name *</label>
+                    <input type="text" name="name" id="editFoodName" required>
+                </div>
+                <div class="form-group">
+                    <label>Hindi Name</label>
+                    <input type="text" name="name_hi" id="editFoodNameHi">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Price (₹ INR) *</label>
+                    <input type="number" name="price" id="editFoodPrice" step="0.5" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Replace Image (Optional)</label>
+                    <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="editFoodDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group checkbox-group">
+                <label><input type="checkbox" name="is_available" id="editFoodAvailable"> Available for Ordering</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Update Product</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

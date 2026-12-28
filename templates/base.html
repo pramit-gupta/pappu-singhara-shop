@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Pappu Singhara Shop — Jharia, Dhanbad{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Top Location Bar -->
+    <div class="top-bar">
+        <div class="container top-bar-inner">
+            <span>📍 Jharia, Dhanbad, Jharkhand</span>
+            <span>🪔 Freshly Fried Snacks &amp; Traditional Sweets Daily</span>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-icon" aria-hidden="true">🪔</span>
+                <span class="brand-text">Pappu <span class="brand-accent">Singhara</span> Shop</span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('menu') }}" class="nav-link {% if request.endpoint == 'menu' %}active{% endif %}">Menu</a>
+                <a href="{{ url_for('track_order') }}" class="nav-link {% if request.endpoint == 'track_order' %}active{% endif %}">Track Order</a>
+                <a href="{{ url_for('index') }}#shop-info" class="nav-link">Visit Shop</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="btn btn-primary" id="openCartBtn" aria-label="Open shopping cart">
+                    <span>🛒 Cart</span>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </button>
+                <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="{{ url_for('index') }}" class="brand">
+                    <span class="brand-icon" aria-hidden="true">🪔</span>
+                    <span class="brand-text">Pappu <span class="brand-accent">Singhara</span> Shop</span>
+                </a>
+                <p class="footer-desc">
+                    Serving Jharia, Dhanbad with piping hot Singhara, Sattu Kachori, Radhaballabhi, and pure desi ghee sweets.
+                </p>
+                <p class="footer-location">📍 Main Market, Jharia, Dhanbad, Jharkhand</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Menu</h4>
+                <ul>
+                    <li><a href="{{ url_for('menu', category='samosa') }}">Samosa &amp; Singhara</a></li>
+                    <li><a href="{{ url_for('menu', category='kachori') }}">Kachori</a></li>
+                    <li><a href="{{ url_for('menu', category='special-snacks') }}">Special Snacks</a></li>
+                    <li><a href="{{ url_for('menu', category='sweets') }}">Sweets</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('menu') }}">Full Menu</a></li>
+                    <li><a href="{{ url_for('index') }}#heritage">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Shop Hours</h4>
+                <p class="footer-hours">Mon – Sun: 7:00 AM – 9:30 PM</p>
+                <p class="footer-hours">Morning Kachori &amp; Jalebi</p>
+                <p class="footer-hours">Evening Hot Singhara &amp; Chops</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Pappu Singhara Shop, Jharia (Dhanbad, Jharkhand). All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Slide-over Cart Drawer -->
+    <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart" aria-hidden="true">
+        <div class="cart-drawer-header">
+            <div>
+                <h3>Your Cart • आपका कार्ट</h3>
+                <p class="cart-shop-tag">Pappu Singhara Shop, Jharia</p>
+            </div>
+            <button type="button" class="cart-close-btn" id="closeCartBtn" aria-label="Close cart">&times;</button>
+        </div>
+
+        <div class="cart-drawer-body" id="cartItemsContainer">
+            <!-- Rendered by main.js -->
+        </div>
+
+        <div class="cart-drawer-footer" id="cartDrawerFooter">
+            <div class="cart-subtotal-row">
+                <span>Subtotal</span>
+                <strong id="cartSubtotal">₹0</strong>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block" id="proceedCheckoutBtn">
+                Proceed to Checkout &rarr;
+            </a>
+        </div>
+    </aside>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

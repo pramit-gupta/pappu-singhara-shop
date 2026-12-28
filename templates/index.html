@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Pappu Singhara Shop — Traditional Snacks &amp; Sweets | Jharia, Dhanbad{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-content fade-up">
+            <span class="hero-pill">📍 Jharia, Dhanbad, Jharkhand • पप्पू सिंघाड़ा शॉप</span>
+            <h1 class="hero-title">
+                Authentic <span class="text-gradient">Singhara, Kachori</span> &amp; Traditional Sweets.
+            </h1>
+            <p class="hero-subtitle">
+                From crisp, piping-hot Jharia Singhara and Sattu Kachori to saffron Jalebi and spongy Rasgulla—handcrafted fresh every morning and evening.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('menu') }}" class="btn btn-primary btn-lg">Explore Full Menu</a>
+                <a href="#categories" class="btn btn-outline btn-lg">Browse Categories</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <strong>₹15+</strong>
+                    <span>Starting Price</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <strong>100% Fresh</strong>
+                    <span>Made Daily</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <strong>Jharia's</strong>
+                    <span>Trusted Taste</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual fade-up" style="animation-delay: 0.15s;">
+            <div class="hero-card-main">
+                <div class="hero-dish-badge">Shop Special • सिंघाड़ा</div>
+                <div class="hero-img-wrap">
+                    <img
+                        src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"
+                        alt="Hot crispy Singhara and Samosa"
+                        class="hero-img"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="img-fallback" style="display: none;">🥟</div>
+                </div>
+                <div class="hero-card-info">
+                    <h3>Jharia Special Singhara</h3>
+                    <p class="hindi-name">झरिया स्पेशल सिंघाड़ा</p>
+                    <div class="hero-card-footer">
+                        <span class="price">₹20</span>
+                        <span class="prep-time">🔥 Served Hot</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floating-badge badge-top">
+                <span>🍯</span>
+                <div>
+                    <strong>Desi Ghee Jalebi</strong>
+                    <small>गरमा-गरम जलेबी • ₹40</small>
+                </div>
+            </div>
+
+            <div class="floating-badge badge-bottom">
+                <span>🥟</span>
+                <div>
+                    <strong>Sattu Kachori</strong>
+                    <small>सत्तू कचौड़ी • ₹25</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">हमारे व्यंजन • Our Specialties</span>
+                <h2 class="section-title">Menu Categories</h2>
+            </div>
+            <a href="{{ url_for('menu') }}" class="section-link">View full menu &rarr;</a>
+        </div>
+
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ url_for('menu', category=category['slug']) }}" class="category-card fade-up">
+                <div class="category-img-wrap">
+                    <img
+                        src="{{ category['image_url'] }}"
+                        alt="{{ category['name'] }}"
+                        class="category-img"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="img-fallback" style="display: none;">🍽️</div>
+                </div>
+                <div class="category-body">
+                    <h3>{{ category['name'] }}</h3>
+                    <p class="hindi-subtitle">{{ category['name_hi'] }}</p>
+                    <p class="category-desc">{{ category['description'] }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="section section-warm" id="featured">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">ग्राहकों की पसंद • Customer Favorites</span>
+                <h2 class="section-title">Featured Snacks &amp; Sweets</h2>
+            </div>
+            <a href="{{ url_for('menu') }}" class="section-link">See all 13 items &rarr;</a>
+        </div>
+
+        <div class="food-grid">
+            {% for food in featured_foods %}
+            <article class="food-card fade-up">
+                <div class="food-card-media">
+                    <span class="food-category-tag">{{ food['category_name'] }}</span>
+                    <img
+                        src="{{ food['image_url'] }}"
+                        alt="{{ food['name'] }}"
+                        class="food-img"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="img-fallback" style="display: none;">🥟</div>
+                </div>
+                <div class="food-card-body">
+                    <div class="food-card-meta">
+                        <span class="prep-time">⏱ {{ food['prep_time_mins'] }} mins</span>
+                    </div>
+                    <h3 class="food-title">{{ food['name'] }}</h3>
+                    <p class="hindi-name">{{ food['name_hi'] }}</p>
+                    <p class="food-desc">{{ food['description'] }}</p>
+                    <div class="food-card-footer">
+                        <span class="food-price">₹{{ "%.0f"|format(food['price']) }}</span>
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-sm add-to-cart-btn"
+                            data-id="{{ food['id'] }}"
+                            data-name="{{ food['name'] }}"
+                            data-name-hi="{{ food['name_hi'] }}"
+                            data-price="{{ food['price'] }}"
+                        >
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Shop Heritage Section -->
+<section class="section" id="heritage">
+    <div class="container">
+        <div class="section-header center">
+            <span class="section-eyebrow">झरिया का स्वाद • Taste of Jharia</span>
+            <h2 class="section-title">Why Locals Love Pappu Singhara Shop</h2>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card fade-up">
+                <div class="step-number">01</div>
+                <h3>Freshly Fried Batches</h3>
+                <p>Every Singhara, Kachori, and Chop is fried in small batches throughout the day so you always get crisp, hot snacks.</p>
+            </div>
+            <div class="step-card fade-up" style="animation-delay: 0.1s;">
+                <div class="step-number">02</div>
+                <h3>Traditional Recipes</h3>
+                <p>Authentic Jharkhandi &amp; Bihari spice blends—roasted sattu, panch phoron, and pure chhena sweets.</p>
+            </div>
+            <div class="step-card fade-up" style="animation-delay: 0.2s;">
+                <div class="step-number">03</div>
+                <h3>Honest Local Pricing</h3>
+                <p>Pocket-friendly prices starting at ₹15, served with love in Jharia, Dhanbad, Jharkhand.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shop Information & Location Section -->
+<section class="section section-warm" id="shop-info">
+    <div class="container">
+        <div class="shop-info-grid">
+            <div class="shop-info-card">
+                <span class="section-eyebrow">हमारी दुकान • Visit Us</span>
+                <h2>Pappu Singhara Shop</h2>
+                <p class="shop-info-lead">
+                    Serving authentic, freshly fried snacks and traditional Indian sweets in the heart of Jharia.
+                </p>
+
+                <ul class="shop-details-list">
+                    <li>
+                        <strong>📍 Address:</strong>
+                        <span>Main Market, Jharia, Dhanbad, Jharkhand — 828111</span>
+                    </li>
+                    <li>
+                        <strong>📞 Contact Number:</strong>
+                        <a href="tel:9334010060">+91 93340 10060</a>
+                    </li>
+                    <li>
+                        <strong>🕒 Opening Hours:</strong>
+                        <span>Monday – Sunday: 7:00 AM – 9:30 PM</span>
+                    </li>
+                </ul>
+
+                <div class="shop-info-actions">
+                    <a href="https://wa.me/919334010060?text=Hello%20Pappu%20Singhara%20Shop%2C%20I%20would%20like%20to%20inquire%20about%20an%20order."
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-whatsapp">
+                        💬 Chat on WhatsApp
+                    </a>
+                    <a href="{{ url_for('track_order') }}" class="btn btn-outline">
+                        📦 Track Your Order
+                    </a>
+                </div>
+            </div>
+
+            <div class="shop-map-card">
+                <iframe
+                    title="Pappu Singhara Shop Location — Jharia, Dhanbad, Jharkhand"
+                    src="https://www.google.com/maps?q=Jharia,Dhanbad,Jharkhand&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

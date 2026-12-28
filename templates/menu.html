@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Menu — Pappu Singhara Shop | Jharia, Dhanbad{% endblock %}
+
+{% block content %}
+<section class="menu-hero">
+    <div class="container">
+        <span class="section-eyebrow">ताज़ा और स्वादिष्ट • Fresh &amp; Authentic</span>
+        <h1 class="menu-title">Our Complete Menu</h1>
+        <p class="menu-subtitle">
+            Traditional Indian snacks and sweets prepared fresh daily at Pappu Singhara Shop, Jharia.
+        </p>
+
+        <!-- Search & Category Filter Bar -->
+        <form action="{{ url_for('menu') }}" method="GET" class="menu-filter-bar">
+            <div class="search-box">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search Singhara, Kachori, Jalebi, समोसा..."
+                    aria-label="Search menu items"
+                >
+                {% if active_category %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+                {% endif %}
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </div>
+
+            <div class="category-pills">
+                <a href="{{ url_for('menu', q=search_query) if search_query else url_for('menu') }}"
+                   class="pill {% if not active_category %}active{% endif %}">
+                    All Items
+                </a>
+                {% for cat in categories %}
+                <a href="{{ url_for('menu', category=cat['slug'], q=search_query) if search_query else url_for('menu', category=cat['slug']) }}"
+                   class="pill {% if active_category == cat['slug'] %}active{% endif %}">
+                    {{ cat['name'] }} ({{ cat['name_hi'] }})
+                </a>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="section section-warm">
+    <div class="container">
+        {% if foods %}
+        <div class="food-grid">
+            {% for food in foods %}
+            <article class="food-card fade-up">
+                <div class="food-card-media">
+                    <span class="food-category-tag">{{ food['category_name'] }}</span>
+                    <img
+                        src="{{ food['image_url'] }}"
+                        alt="{{ food['name'] }}"
+                        class="food-img"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="img-fallback" style="display: none;">🥟</div>
+                </div>
+                <div class="food-card-body">
+                    <div class="food-card-meta">
+                        <span class="prep-time">⏱ {{ food['prep_time_mins'] }} mins</span>
+                    </div>
+                    <h3 class="food-title">{{ food['name'] }}</h3>
+                    <p class="hindi-name">{{ food['name_hi'] }}</p>
+                    <p class="food-desc">{{ food['description'] }}</p>
+                    <div class="food-card-footer">
+                        <span class="food-price">₹{{ "%.0f"|format(food['price']) }}</span>
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-sm add-to-cart-btn"
+                            data-id="{{ food['id'] }}"
+                            data-name="{{ food['name'] }}"
+                            data-name-hi="{{ food['name_hi'] }}"
+                            data-price="{{ food['price'] }}"
+                        >
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No items found</h3>
+            <p>Try clearing your search or selecting another category.</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Show All Items</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

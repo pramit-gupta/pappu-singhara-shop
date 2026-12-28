@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed — Pappu Singhara Shop{% endblock %}
+
+{% block content %}
+<section class="section section-warm">
+    <div class="container">
+        {% if order %}
+        <div class="confirmation-card fade-up">
+            <div class="confirmation-badge">✓ Order Confirmed</div>
+            <h1>Thank You, {{ order['customer_name'] }}!</h1>
+            <p class="confirmation-subtitle">
+                Your order has been received by <strong>Pappu Singhara Shop, Jharia</strong>.
+            </p>
+
+            <div class="order-number-box">
+                <span>Order Number</span>
+                <strong>{{ order['order_number'] }}</strong>
+            </div>
+
+            <div class="confirmation-details">
+                <div>
+                    <small>Mobile</small>
+                    <p>{{ order['phone'] }}</p>
+                </div>
+                <div>
+                    <small>Payment Method</small>
+                    <p>{{ order['payment_method'] }}</p>
+                </div>
+                <div>
+                    <small>Delivery Address</small>
+                    <p>{{ order['delivery_address'] }}</p>
+                </div>
+                {% if order['notes'] %}
+                <div>
+                    <small>Instructions</small>
+                    <p>{{ order['notes'] }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="confirmation-items">
+                <h3>Ordered Items</h3>
+                {% for item in items %}
+                <div class="confirmation-item-row">
+                    <div>
+                        <strong>{{ item['name'] }}</strong>
+                        <span class="hindi-inline">({{ item['name_hi'] }})</span>
+                        <small>× {{ item['quantity'] }} @ ₹{{ "%.0f"|format(item['unit_price']) }}</small>
+                    </div>
+                    <strong>₹{{ "%.0f"|format(item['unit_price'] * item['quantity']) }}</strong>
+                </div>
+                {% endfor %}
+                <div class="confirmation-total-row">
+                    <span>Total Amount</span>
+                    <strong>₹{{ "%.0f"|format(order['total_amount']) }}</strong>
+                </div>
+            </div>
+
+            <div class="confirmation-actions">
+                <a href="{{ url_for('track_order') }}" class="btn btn-primary">Track Live Status</a>
+                <a href="{{ url_for('menu') }}" class="btn btn-outline">Order More Snacks</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>Order Not Found</h3>
+            <p>We could not find an order with that order number.</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Back to Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

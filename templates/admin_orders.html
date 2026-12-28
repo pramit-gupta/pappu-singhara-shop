@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Order Management — Pappu Singhara Shop Admin{% endblock %}
+{% block page_title %}Order Management{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <form method="GET" action="{{ url_for('admin.orders') }}" class="toolbar-filters">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search Order #, Customer, Mobile...">
+        <select name="status">
+            <option value="">All Statuses</option>
+            {% for key, label in statuses %}
+            <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order # &amp; Date</th>
+                    <th>Customer &amp; Address</th>
+                    <th>Ordered Items</th>
+                    <th>Total &amp; Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in orders_with_items %}
+                {% set o = entry['order'] %}
+                <tr>
+                    <td>
+                        <strong>{{ o['order_number'] }}</strong>
+                        <div class="muted-small">{{ o['created_at'] }}</div>
+                    </td>
+                    <td>
+                        <strong>{{ o['customer_name'] }}</strong>
+                        <div>📞 {{ o['phone'] }}</div>
+                        <div class="muted-small">{{ o['delivery_address'] }}</div>
+                        {% if o['notes'] %}
+                        <div class="muted-small"><em>Note: {{ o['notes'] }}</em></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <ul class="order-items-list">
+                            {% for item in entry['items'] %}
+                            <li>
+                                {{ item['name'] }} ({{ item['name_hi'] }}) × <strong>{{ item['quantity'] }}</strong>
+                                — ₹{{ "%.0f"|format(item['unit_price'] * item['quantity']) }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td>
+                        <strong>₹{{ "%.0f"|format(o['total_amount']) }}</strong>
+                        <div class="muted-small">{{ o['payment_method'] }}</div>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.update_order_status', order_id=o['id']) }}" class="status-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="status">
+                                {% for key, label in statuses %}
+                                <option value="{{ key }}" {% if o['status'] == key %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

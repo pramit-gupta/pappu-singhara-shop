@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order — Pappu Singhara Shop | Jharia, Dhanbad{% endblock %}
+
+{% block content %}
+<section class="menu-hero">
+    <div class="container">
+        <span class="section-eyebrow">ऑर्डर ट्रैक करें • Live Order Status</span>
+        <h1 class="menu-title">Track Your Order</h1>
+        <p class="menu-subtitle">
+            Enter your order number and registered mobile number to check live preparation and delivery status.
+        </p>
+    </div>
+</section>
+
+<section class="section section-warm">
+    <div class="container">
+        <div class="track-card">
+            <form method="POST" action="{{ url_for('track_order') }}" class="track-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="trackOrderNumber">Order Number *</label>
+                        <input
+                            type="text"
+                            id="trackOrderNumber"
+                            name="order_number"
+                            value="{{ order_number }}"
+                            placeholder="e.g., PSS-20261228-9212"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="trackPhone">Mobile Number *</label>
+                        <input
+                            type="tel"
+                            id="trackPhone"
+                            name="phone"
+                            value="{{ phone }}"
+                            placeholder="e.g., 9876543210"
+                            required
+                        >
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Track Order</button>
+            </form>
+
+            {% if error %}
+            <div class="form-alert" style="margin-top: 1.25rem;">{{ error }}</div>
+            {% endif %}
+        </div>
+
+        {% if order %}
+        <div class="confirmation-card fade-up" style="margin-top: 2rem;">
+            <div class="order-number-box">
+                <div>
+                    <span>Order Number</span>
+                    <strong>{{ order['order_number'] }}</strong>
+                </div>
+                <span class="status-badge status-{{ order['status'] }}">
+                    {{ order['status']|replace('_', ' ')|title }}
+                </span>
+            </div>
+
+            {% if order['status'] == 'cancelled' %}
+            <div class="form-alert">
+                This order has been <strong>Cancelled</strong>. Please contact Pappu Singhara Shop at
+                <a href="tel:9334010060" style="text-decoration: underline;">9334010060</a> for assistance.
+            </div>
+            {% else %}
+            <!-- Visual Order Progress Timeline -->
+            <div class="timeline-wrapper">
+                {% set status_order = ['pending', 'confirmed', 'preparing', 'ready_for_pickup', 'out_for_delivery', 'delivered'] %}
+                {% set current_idx = status_order.index(order['status']) if order['status'] in status_order else 0 %}
+                <div class="order-timeline">
+                    {% for key, label, desc in timeline_steps %}
+                    {% set step_idx = loop.index0 %}
+                    <div class="timeline-step {% if step_idx < current_idx %}completed{% elif step_idx == current_idx %}active{% endif %}">
+                        <div class="timeline-dot">
+                            {% if step_idx <= current_idx %}✓{% else %}{{ loop.index }}{% endif %}
+                        </div>
+                        <div class="timeline-label">
+                            <strong>{{ label }}</strong>
+                            <small>{{ desc }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="confirmation-details">
+                <div>
+                    <small>Customer</small>
+                    <p>{{ order['customer_name'] }}</p>
+                </div>
+                <div>
+                    <small>Mobile</small>
+                    <p>{{ order['phone'] }}</p>
+                </div>
+                <div>
+                    <small>Payment Method</small>
+                    <p>{{ order['payment_method'] }}</p>
+                </div>
+                <div>
+                    <small>Delivery Address</small>
+                    <p>{{ order['delivery_address'] }}</p>
+                </div>
+            </div>
+
+            <div class="confirmation-items">
+                <h3>Ordered Items</h3>
+                {% for item in items %}
+                <div class="confirmation-item-row">
+                    <div>
+                        <strong>{{ item['name'] }}</strong>
+                        <span class="hindi-inline">({{ item['name_hi'] }})</span>
+                        <small>× {{ item['quantity'] }} @ ₹{{ "%.0f"|format(item['unit_price']) }}</small>
+                    </div>
+                    <strong>₹{{ "%.0f"|format(item['unit_price'] * item['quantity']) }}</strong>
+                </div>
+                {% endfor %}
+                <div class="confirmation-total-row">
+                    <span>Total Amount</span>
+                    <strong>₹{{ "%.0f"|format(order['total_amount']) }}</strong>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
